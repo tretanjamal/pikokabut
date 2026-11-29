@@ -1,0 +1,18 @@
+# Repo hanya berisi gim (sama dengan isi zip) untuk GitHub Pages, seperti repo kubah-cuaca dan mata-kilat.
+# Folder pengembangan, brief, dokumen, dan aset mentah tidak diunggah.
+/*
+!/.gitignore
+!/.nojekyll
+!/CNAME
+!/README.md
+!/index.html
+!/KREDIT.md
+!/naskah_audio.csv
+!/css/
+!/js/
+!/config/
+!/assets/
+/assets/masuk/
+/assets/img/avatar-*
+/assets/img/keyart-lama*
+desktop.ini

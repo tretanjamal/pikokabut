@@ -12,12 +12,14 @@
   function hidup(s) { return st === s; }
   var SKALA = { layang: 0.7, payung: 0.72, bola: 0.78, kupu: 0.74, kucing: 0.74, burung: 0.74, monyet: 0.72 };
 
+  /* dua baris di antara warga dan Buku Ajaib. 7-8 bayangan diperkecil supaya tidak saling menindih atau tertutup buku;
+     di HP baris atas diturunkan supaya antena dan telinga tidak tertutup Meter Kabut. */
   function posisi(n) {
-    if (n <= 4) return [[380, 320], [580, 320], [380, 500], [580, 500]].slice(0, n);
-    if (n <= 6) return [[330, 320], [475, 320], [620, 320], [330, 500], [475, 500], [620, 500]].slice(0, n);
-    if (n <= 7) return [[310, 320], [425, 320], [540, 320], [655, 320], [365, 500], [480, 500], [595, 500]].slice(0, n);
-    return [[310, 320], [425, 320], [540, 320], [655, 320], [310, 500], [425, 500], [540, 500], [655, 500]].slice(0, n);
+    var a = Stage.hp ? 346 : 320, b = Stage.hp ? 508 : 500, x = n <= 4 ? [380, 580] : n <= 6 ? (Stage.hp ? [320, 450, 580] : [330, 475, 620]) : Stage.hp ? [298, 398, 498, 598] : [300, 410, 520, 630];
+    var bawah = n === 7 ? [0, 1, 2].map(function (i) { return (x[i] + x[i + 1]) / 2; }) : x;
+    return x.map(function (v) { return [v, a]; }).concat(bawah.map(function (v) { return [v, b]; })).slice(0, n);
   }
+  function skala(r, jenis) { return (SKALA[jenis] || 0.6) * (r.calon.length > 6 ? (Stage.hp ? 0.78 : 0.84) : 1); }
   function gambarPiko(s, ekspresi) {
     s.ekspresi = ekspresi;
     var g = Seni.gambar('piko-' + ekspresi) || Seni.gambar('piko-senang');
@@ -40,13 +42,14 @@
     return { spec: { jenis: h.jenis, jenisSoal: 'warna', tag: 'sifat', hook: true }, sasaran: h.sasaran, calon: calon, kristal: h.kristal.slice(), minimum: 1 };
   }
   function rondeBaru(spec) {
-    var t = Save.tingkat(spec.tag || 'sifat'), sp = {}, k;
+    var t = spec.lab ? 1 : Save.tingkat(spec.tag || 'sifat'), sp = {}, k;
     for (k in spec) sp[k] = spec[k];
     if (t >= 2) sp.n = Math.min(7, (sp.n || 5) + 1);
     if (t >= 3) sp.nKristal = (sp.nKristal || 4) + 1;
     var rnd = U.TEST ? U.rng(4860 + (st ? st.no : 0) * 7 + (st ? st.cfg.id.charCodeAt(1) : 0)) : Math.random;
     if (st && st.cfg.mode === 'rel') {
-      if (t >= 2 && !sp.lab) sp.n = Math.min(7, (spec.n || 5) + 1);
+      /* satwa berlencana kebiasaan paling banyak 6 supaya lencananya tidak bertindihan */
+      if (t >= 2) sp.n = Math.min(spec.satwa ? 6 : 7, (spec.n || 5) + 1);
       var u = Kabut.buatRondeUmum(sp, rnd); u.spec = sp; return u;
     }
     for (var coba = 0; coba < 20; coba++) {
@@ -121,7 +124,7 @@
   }
   function gambarCalon(s, i, keadaan) {
     var r = s.r, c = r.calon[i], g = $('rd-c' + i);
-    if (g) g.innerHTML = Seni.benda(c.jenis, c, 0, r.spec.satwa ? -14 : 0, { s: SKALA[c.jenis] || 0.6, keadaan: keadaan || 'bayangan' }) + lencana(r, c, 0, 62, 20);
+    if (g) g.innerHTML = Seni.benda(c.jenis, c, 0, r.spec.satwa ? -14 : 0, { s: skala(r, c.jenis), keadaan: keadaan || 'bayangan' }) + lencana(r, c, 0, 62, 20);
   }
   function aturTransform(g, p, dx, dy, rot, k, op) {
     g.setAttribute('transform', 'translate(' + (p[0] + dx).toFixed(1) + ' ' + (p[1] + dy).toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(' + k.toFixed(3) + ')');
@@ -163,6 +166,7 @@
       b.addEventListener('click', function () { if (ditahan) { ditahan = false; return; } pilih(s, kata, b); });
       w.appendChild(b);
     });
+    UI.muatBaki(w);
   }
   function bakiAktif(s, on) { Array.prototype.forEach.call($('rd-baki').children, function (b) { b.disabled = !on; }); }
   function halamanKanan(s, mode, info) {
@@ -198,7 +202,7 @@
     var tampil = s.r.kalimat.slice(-3);
     s.r.kalimat.forEach(function (row) { row.el = null; });
     tampil.forEach(function (row) {
-      var d = U.h('div', 'kalimat' + (row.redup ? ' dihapus' : ''), '<span class="isi-kalimat" lang="en" data-cek="kalimat">' + UI.esc(Kabut.teks(row.kal)) + '</span>');
+      var d = U.h('div', 'kalimat' + (row.redup ? ' dihapus' : '') + (row.keliru ? ' bertombol' : ''), '<span class="isi-kalimat" lang="en" data-cek="kalimat">' + UI.esc(Kabut.teks(row.kal)) + '</span>');
       if (row.keliru) {
         var x = UI.tombolIkon('hapus', STR.ikon.tarik, function () { tarik(s, row); }, { id: 'tarik', ukuran: 34, cls: 'tarik' });
         row.tombol = x; d.appendChild(x);
@@ -280,7 +284,7 @@
   function terbangKristal(s, btn) {
     if (UI.kurangi || !btn) { Aud.sfx('lompat'); return Promise.resolve(); }
     var a = btn.getBoundingClientRect(), p = Stage.toLocal(a.left, a.top), kiri = $('rd-kiri');
-    var tujuan = { x: parseFloat(getComputedStyle(kiri).left) + 10, y: parseFloat(getComputedStyle(kiri).top) + 50 + Math.min(2, s.r.kalimat.length) * (Stage.hp ? 92 : 66) };
+    var tujuan = { x: parseFloat(getComputedStyle(kiri).left) + 10, y: parseFloat(getComputedStyle(kiri).top) + 50 + Math.min(2, s.r.kalimat.length) * (Stage.hp ? 62 : 66) };
     var c = btn.cloneNode(true); c.className = 'kristal kristal-terbang'; c.removeAttribute('data-id');
     c.style.left = p.x + 'px'; c.style.top = p.y + 'px';
     $('scene-root').appendChild(c);
@@ -333,7 +337,10 @@
     UI.sembunyiTangan(true);
     if (s.cfg.mode === 'rel') {
       Aud.sfx('ting');
+      /* ketuk ganda pada kristal yang sama dihitung satu kali */
+      if (s.rel[s.rel.length - 1] === kata && performance.now() - s.tKata < 400) return;
       if (s.rel.length >= 3) { UI.toast(STR.ronde.relPenuh); UI.goyang($('rd-rel')); return; }
+      s.tKata = performance.now();
       s.rel.push(kata); halamanKanan(s); UI.lompat($('rd-rel'));
       return;
     }
@@ -345,7 +352,8 @@
     var h = Kabut.periksaRel(s.rel);
     if (h.kode) {
       /* salah tata bahasa: teropong berkabut, tidak ada yang terhembus */
-      r.salah++; Save.catatMis(h.kode); Save.catatSalah(h.kode === 'urutan' ? 'urutan' : (h.kode === 's-orang3' ? 'kebiasaan' : 'is-has'));
+      r.salah++;
+      if (!s.cfg.lab) { Save.catatMis(h.kode); Save.catatSalah(h.kode === 'urutan' ? 'urutan' : (h.kode === 's-orang3' ? 'kebiasaan' : 'is-has')); }
       Aud.sfx('hmm');
       UI.goyang($('rd-rel'));
       ucap(s, STR.tata[h.kode] || STR.tata.susunan, 'berpikir');
@@ -371,6 +379,17 @@
       return sinar(s).then(function () { return nilaiKalimat(s, row); });
     });
   }
+  /* ciri yang dimiliki semua bayangan: pesan sesuai pola kalimatnya ("Semuanya punya sayap biru.") */
+  function pesanUmum(kal) {
+    var a = function (w) { return STR.arti[w] || w; };
+    return U.fmt(STR.ronde.umpan.umum[kal.pola] || STR.ronde.umpan.umum.is, { kata: kal.pola === 'has' ? a(kal.bagian) + (kal.sifat ? ' ' + a(kal.sifat) : '') : a(kal.kata) });
+  }
+  /* kode miskonsepsi untuk ciri yang tidak sesuai sasaran, menurut kata yang ditulis murid */
+  function misCiri(kal) {
+    var w = kal.pola === 'is' ? kal.kata : kal.sifat;
+    if (kal.pola === 'is' && Kabut.UKURAN.indexOf(w) >= 0) return 'ukuran-keliru';
+    return Kabut.WARNA.indexOf(w) >= 0 ? 'warna-keliru' : 'ciri-keliru';
+  }
   function nilaiKalimat(s, row) {
     if (!hidup(s)) return;
     var r = s.r, kal = row.kal, hasil = Kabut.nilai(kal, r.sasaran, sisa(s));
@@ -383,7 +402,7 @@
       var tag = r.spec.tag || 'sifat';
       if (hasil === 'keliru') {
         r.salah++; r.keliru = true; row.keliru = true;
-        Save.catatMis(r.spec.jenisSoal === 'ukuran' ? 'ukuran-keliru' : 'warna-keliru'); Save.catatSalah(tag);
+        if (!s.cfg.lab) { Save.catatMis(misCiri(kal)); Save.catatSalah(tag); }
         Aud.sfx('oops');
         s.tungguTarik = row; daftarKalimat(s);
         arahan(s, STR.ronde.arahanTarik);
@@ -394,9 +413,9 @@
       }
       if (hasil === 'pendapat' || hasil === 'umum') {
         r.salah++; row.redup = true; daftarKalimat(s);
-        Save.catatMis(hasil === 'pendapat' ? 'pendapat' : 'ciri-umum');
+        if (!s.cfg.lab) Save.catatMis(hasil === 'pendapat' ? 'pendapat' : 'ciri-umum');
         Aud.sfx('hmm');
-        ucap(s, UI.esc(hasil === 'pendapat' ? STR.ronde.umpan.pendapat : U.fmt(STR.ronde.umpan.umum, { kata: STR.arti[kal.kata] || kal.kata })), 'berpikir');
+        ucap(s, UI.esc(hasil === 'pendapat' ? STR.ronde.umpan.pendapat : pesanUmum(kal)), 'berpikir');
         petunjuk(s);
         s.sibuk = false; bakiAktif(s, true);
         return;
@@ -454,8 +473,11 @@
       Save.catatKalimat(r.ditulis, r.minimum);
       if (r.spec.ulang) Save.catatUlang(tag, tepat);
     }
-    var ad = s.adaptif[tag] || (s.adaptif[tag] = new Adaptif(1, 3, Save.tingkat(tag)));
-    Save.aturTingkat(tag, ad.catat(tepat));
+    /* Lab: eksperimen bebas, tidak mengubah tingkat penopang */
+    if (!s.cfg.lab) {
+      var ad = s.adaptif[tag] || (s.adaptif[tag] = new Adaptif(1, 3, Save.tingkat(tag)));
+      Save.aturTingkat(tag, ad.catat(tepat));
+    }
     if (!tepat && !r.spec.ulang && !s.sudahUlang) {
       s.sudahUlang = true;
       var sp = {}, k, asal = r.spec.hook ? s.cfg.ronde[0] : r.spec;
@@ -492,8 +514,9 @@
       aturBintangHud(b);
       for (var n = 0; n < b; n++) (function (n) { Tween.wait(n * 160).then(function () { Aud.sfx('star', n); }); })(n);
       ucap(s, UI.esc(STR.ronde.ketemu[s.no % STR.ronde.ketemu.length]), 'sorak');
-      arahan(s, s.cfg.lab ? U.fmt(STR.ronde.labInfo, { n: r.ditulis, m: r.minimum }) : r.ditulis <= r.minimum ? STR.ronde.bintang3 : U.fmt(STR.ronde.lebih, { n: r.ditulis }));
-      halamanKanan(s, 'lanjut', s.cfg.lab ? U.fmt(STR.ronde.labInfo, { n: r.ditulis, m: r.minimum }) : (r.ditulis <= r.minimum ? STR.ronde.bintang3 : U.fmt(STR.ronde.lebih, { n: r.ditulis })));
+      var info = s.cfg.lab ? U.fmt(STR.ronde.labInfo, { n: r.ditulis, m: r.minimum }) : r.ditulis > r.minimum ? U.fmt(STR.ronde.lebih, { n: r.ditulis })
+        : r.ditulis === 1 ? STR.ronde.bintang3 : U.fmt(STR.ronde.bintang3Banyak, { n: r.ditulis });
+      arahan(s, info); halamanKanan(s, 'lanjut', info);
       UI.idle.atur(function () { return $('rd-lanjut'); });
       s.sibuk = false;
     });
@@ -573,7 +596,7 @@
         if (s.kedip <= -0.14) { gambarPiko(s, s.ekspresi); s.kedip = 3 + Math.random() * 2.5; }
       }
     },
-    tata: function () { if (st) labelWilayah(st); },
+    tata: function () { if (st) { labelWilayah(st); UI.muatBaki($('rd-baki')); } },
     uji: {
       keadaan: function () {
         var s = st; if (!s || !s.r) return { siap: false };
@@ -581,6 +604,7 @@
       },
       /* langkah benar berikutnya (diklik bot lewat DOM): data-id elemen */
       benar: function () { var s = st; if (!s || !s.r) return null; return langkahId(s); },
+      pesan: pesanUmum,
       /* satu kesalahan per ronde: SEBUT = ciri keliru; REL = salah tata bahasa (is + bagian, atau like tanpa -s) */
       salah: function () {
         var s = st; if (!s || !s.r || s.r.selesai || s.tungguTarik) return null;

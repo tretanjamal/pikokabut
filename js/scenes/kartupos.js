@@ -51,7 +51,7 @@
   function bintangHud(n) { var b = ''; for (var i = 0; i < 3; i++) b += Seni.bintang(32 + i * 62, 32, 26, i < n); $('rd-bintang').innerHTML = Seni.svg(190, 64, b); }
   function mulai(s) {
     var k = s.k = s.cfg.kartu[s.no];
-    s.token = urai(k); s.salahPilih = 0; s.salahKetuk = 0; s.kirimDini = 0; s.selesai = false; s.sibuk = false; s.coba = 0;
+    s.token = urai(k); s.salahPilih = 0; s.salahKetuk = 0; s.kirimDini = 0; s.selesai = false; s.sibuk = false; s.coba = 0; s.tMulai = performance.now();
     $('rd-label').textContent = U.fmt(Stage.hp ? STR.kartupos.labelHp : STR.kartupos.label, { n: s.no + 1, t: s.cfg.kartu.length });
     bintangHud(0);
     $('kp-tempat-judul').textContent = U.fmt(STR.kartupos.kenangan, { t: k.nama });
@@ -77,6 +77,8 @@
       else w.appendChild(b);
     });
   }
+  /* fakta tempat dan There is/are melatih deskripsi tempat; sisanya menyunting */
+  function tagKata(t) { return t.jenis === 'fakta' || t.jenis === 'there' ? 'tempat' : 'sunting'; }
   function tutupPilihan() { var p = $('kp-pilihan'); p.innerHTML = ''; p.className = 'tersembunyi-pilihan'; }
   function ketuk(s, i, el) {
     if (s.sibuk || s.selesai) return;
@@ -103,19 +105,20 @@
     var t = s.token[i];
     if (o === t.benar) {
       t.beres = true; tutupPilihan(); Aud.sfx('good');
-      Save.catat(t.jenis === 'fakta' || t.jenis === 'there' ? 'tempat' : 'sunting', !t.salahSekali);
+      Save.catat(tagKata(t), !t.salahSekali);
       teks(s);
       var sisa = s.token.filter(function (x) { return !x.teks && !x.beres; }).length;
       ucap(sisa ? U.fmt(STR.kartupos.sisa, { n: sisa }) + ' ' + STR.kartupos.jenis[t.jenis] : STR.kartupos.semua, sisa ? 'senang' : 'sorak');
       return;
     }
-    s.salahPilih++; t.salahSekali = true; Save.catatMis('sunting-' + t.jenis); Save.catatSalah('sunting');
+    s.salahPilih++; t.salahSekali = true; Save.catatMis('sunting-' + t.jenis); Save.catatSalah(tagKata(t));
     Aud.sfx('hmm'); UI.goyang(b);
     ucap(STR.kartupos.jenis[t.jenis], 'berpikir');
   }
   function kirimKartu(s) {
     if (s.selesai) { lanjut(s); return; }
-    if (s.sibuk) return;
+    /* ketuk ganda pada Lanjut: ketukan kedua jatuh di tombol Kirim kartu berikutnya, jangan dihitung kirim dini */
+    if (s.sibuk || performance.now() - s.tMulai < 500) return;
     s.sibuk = true; tutupPilihan(); UI.sembunyiTangan(true); s.coba++;
     var sisa = s.token.filter(function (x) { return !x.teks && !x.beres; }).length, perahu = $('kp-perahu');
     Aud.sfx('whoosh');
@@ -132,7 +135,7 @@
       return;
     }
     if (UI.bisaSuara(teksJadi(s), 'kalimat', 'en-US') && Save.data.settings.suara) Voice.say(teksJadi(s), { tokoh: 'kalimat', lang: 'en-US' });
-    var jalan2 = UI.kurangi ? Promise.resolve() : Tween.run(1300, function (e) { perahu.style.transform = 'translateX(' + (e * 620) + 'px) translateY(' + (-Math.sin(e * Math.PI) * 30) + 'px)'; }, Ease.easeInOutCubic);
+    var jalan2 = UI.kurangi ? Promise.resolve() : Tween.run(1300, function (e) { perahu.style.transform = 'translateX(' + (e * 390) + 'px) translateY(' + (-Math.sin(e * Math.PI) * 30) + 'px)'; }, Ease.easeInOutCubic);
     jalan2.then(function () { if (hidup(s)) selesai(s); });
   }
   function selesai(s) {
@@ -149,6 +152,7 @@
     Input.label($('kp-kirim'), '<span class="label-tombol">' + UI.esc(STR.tombol.lanjut) + '</span>' + UI.ikon('kirim', 30, '#FFFFFF'));
     $('kp-kirim').dataset.id = 'lanjut';
     UI.idle.atur(function () { return $('kp-kirim'); });
+    setTimeout(function () { UI.fokus($('kp-kirim')); }, 60);
   }
   function lanjut(s) {
     Voice.stop();
@@ -177,7 +181,7 @@
       mulai(s);
     },
     exit: function () { st = null; UI.idle.atur(null); },
-    tata: function () { if (st) $('rd-label').textContent = U.fmt(Stage.hp ? STR.kartupos.labelHp : STR.kartupos.label, { n: st.no + 1, t: st.cfg.kartu.length }); },
+    tata: function () { if (st) tutupPilihan(); if (st) $('rd-label').textContent = U.fmt(Stage.hp ? STR.kartupos.labelHp : STR.kartupos.label, { n: st.no + 1, t: st.cfg.kartu.length }); },
     uji: {
       keadaan: function () { var s = st; return s ? { siap: !s.sibuk, kartu: s.no, selesai: s.selesai, bintang: s.bintang.slice() } : { siap: false }; },
       benar: function () { return st ? langkahId(st) : null; },

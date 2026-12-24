@@ -26,6 +26,8 @@
       tk.id = 'vd-takarir'; tk.setAttribute('aria-live', 'polite'); root.appendChild(tk);
       var lewati = Input.button('<span class="label-tombol">' + UI.esc(STR.tombol.lewati) + '</span>' + UI.ikon('panahKanan', 30), 'kedua', function () { Voice.stop(); selesai(s, p); }, { id: 'lewati' });
       lewati.id = 'vp-lewati'; root.appendChild(lewati);
+      s.lihat = function () { if (!hidup(s) || !s.main) return; if (document.hidden) v.pause(); else if (!v.ended) v.play().catch(function () { }); };
+      document.addEventListener('visibilitychange', s.lihat);
       if (!src) { setTimeout(function () { selesai(s, p); }, 50); return; }
       v.onerror = function () { selesai(s, p); };
       v.src = src;
@@ -33,7 +35,7 @@
       setTimeout(function () { if (hidup(s) && !s.main) selesai(s, p); }, 6000);
       setTimeout(function () { UI.fokus(lewati); }, 60);
     },
-    exit: function () { if (st) { try { st.v.pause(); st.v.removeAttribute('src'); st.v.load(); } catch (e) { } } st = null; },
+    exit: function () { if (st) { document.removeEventListener('visibilitychange', st.lihat); try { st.v.pause(); st.v.removeAttribute('src'); st.v.load(); } catch (e) { } } st = null; },
     uji: { keadaan: function () { return { siap: !!st }; } }
   });
 })();

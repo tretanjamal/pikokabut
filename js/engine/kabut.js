@@ -279,10 +279,15 @@
     }
     return kata;
   }
+  /* banyaknya benda berbeda yang bisa dibuat dari dims (pola: polos, atau 2 pola x 2 warna pola) */
+  function banyakBenda(spec, dims) {
+    return dims.reduce(function (a, d) { return a * (d === 'pola' ? 1 + (NILAI.pola.length - 1) * NILAI.warnaPola.length : nilaiDim(spec.jenis, spec.satwa, d).length); }, 1);
+  }
   function buatRondeUmum(spec, rnd) {
     rnd = rnd || Math.random;
     var dims = spec.dims || DIM[spec.satwa ? spec.jenis === 'burung' ? 'burungSatwa' : spec.jenis : spec.jenis];
-    var n = spec.n || 6, min = spec.min || 2, terakhir = null;
+    /* tingkat penopang menambah satu bayangan; jumlahnya tidak boleh melebihi benda berbeda yang mungkin (kucing ekor x telinga = 4) */
+    var n = Math.min(spec.n || 6, banyakBenda(spec, dims)), min = spec.min || 2, terakhir = null;
     for (var coba = 0; coba < 400; coba++) {
       var sasaran = acakBenda(spec, rnd, dims), calon = [sasaran], gagal = 0;
       while (calon.length < n && gagal < 60) {
@@ -300,6 +305,15 @@
     }
     terakhir.kristal = kataBaki(spec, terakhir.sasaran, dims, rnd, spec.lab ? null : terakhir.calon);
     return terakhir;
+  }
+
+  /* rancangan L6 dari simpanan: nilai yang tidak dikenal diganti nilai bawaan; null bila jenisnya tidak dikenal */
+  function desainSah(d) {
+    if (!d || !BAWAAN[d.jenis] || d.jenis === 'monyet') return null;
+    var o = { jenis: d.jenis }, a = lengkap({ jenis: d.jenis });
+    ['warna', 'ukuran'].concat(DIM[d.jenis]).forEach(function (k) { o[k] = NILAI[k].indexOf(d[k]) >= 0 ? d[k] : NILAI[k].indexOf(a[k]) >= 0 ? a[k] : NILAI[k][0]; });
+    if (o.pola && o.pola !== 'none') o.warnaPola = NILAI.warnaPola.indexOf(d.warnaPola) >= 0 ? d.warnaPola : NILAI.warnaPola[0];
+    return o;
   }
 
   /* ---------- L6: tiruan badai, masing-masing beda tepat satu ciri dari benda murid ---------- */
@@ -329,7 +343,7 @@
     WARNA: WARNA, UKURAN: UKURAN, PANJANG: PANJANG, PENDAPAT: PENDAPAT, KERJA: KERJA, MAKANAN: MAKANAN, RUMAH: RUMAH,
     JENIS_EN: JENIS_EN, EN_JENIS: EN_JENIS, BAWAAN: BAWAAN, BAGIAN: BAGIAN, DIM: DIM, NILAI: NILAI, SATWA: SATWA,
     lengkap: lengkap, kelas: kelas, periksaRel: periksaRel, cocok: cocok, saring: saring, nilai: nilai, teks: teks, teksRel: teksRel,
-    sama: sama, kalimatDim: kalimatDim, kalimatMinimum: kalimatMinimum, buatRonde: buatRonde, buatRondeUmum: buatRondeUmum, tiruanBadai: tiruanBadai
+    sama: sama, kalimatDim: kalimatDim, kalimatMinimum: kalimatMinimum, buatRonde: buatRonde, buatRondeUmum: buatRondeUmum, desainSah: desainSah, tiruanBadai: tiruanBadai
   };
   root.Kabut = Kabut;
   if (typeof module !== 'undefined') module.exports = Kabut;

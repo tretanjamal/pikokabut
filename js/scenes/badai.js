@@ -82,6 +82,7 @@
       }).join('') + '</span>';
     }
   }
+  function salinDesain(d) { return JSON.parse(JSON.stringify(d)); }
   function desainBaru(jenis, lama) {
     var d = { jenis: jenis, warna: (lama && lama.warna) || 'blue', ukuran: (lama && lama.ukuran) || 'big' };
     if (Kabut.DIM[jenis].indexOf('pola') >= 0) d.pola = 'none';
@@ -103,18 +104,20 @@
   function kataBaki(s) {
     var d = Kabut.lengkap(s.desain), kata = ['is', 'has'];
     function t(w) { if (kata.indexOf(w) < 0) kata.push(w); }
-    t(d.warna); t(s.cfg.warna.filter(function (w) { return w !== d.warna; })[0]);
+    t(d.warna);
     t('big'); t('small');
     if (d.pola && d.pola !== 'none') { t(d.pola); if (d.jenis !== 'kucing') t(d.warnaPola); }
     if (d.jenis === 'kupu') t('wings');
     BAGIAN[d.jenis].forEach(function (b) { t(KATA_BAGIAN[b]); t(d[b]); });
     t('cute');
+    /* pengecoh warna hanya bila baki masih muat (kupu-kupu berpola sudah 12 kristal termasuk perkenalan) */
+    if (kata.length < 11) kata.splice(kata.indexOf(d.warna) + 1, 0, s.cfg.warna.filter(function (w) { return w !== d.warna && kata.indexOf(w) < 0; })[0]);
     return kata;
   }
   function tulis(s) {
     s.tahap = 'tulis'; label(s); arahan(T().arahanTulis);
     posisiPiko(false);
-    Save.data.desainL6 = JSON.parse(JSON.stringify(s.desain)); Save.save();
+    s.tTulis = performance.now();
     var d = s.desain, isi = $('bd-isi');
     isi.className = 'bd-tulis'; $('bd-arahan').className = 'arahan';
     s.rel = s.rel || [];
@@ -124,7 +127,7 @@
     $('bd-papan').innerHTML = '';
     var w = $('bd-baki');
     var jenisEn = Kabut.EN_JENIS[d.jenis], per = U.fmt(T().perkenalan, { j: jenisEn });
-    var bp = U.h('button', 'kristal perkenalan', '<span class="kata" lang="en">' + UI.esc(per.replace(/\.$/, '')) + '</span>');
+    var bp = U.h('button', 'kristal perkenalan', '<span class="kata" lang="en">' + UI.esc(per.replace(/\.$/, '')).replace(' my ', ' my<br>') + '</span>');
     bp.type = 'button'; bp.dataset.kelas = 'kerja'; bp.dataset.id = 'kristal-perkenalan';
     bp.addEventListener('click', function () { tambahKalimat(s, { pola: 'this', kata: jenisEn }); });
     w.appendChild(bp);
@@ -132,19 +135,29 @@
       var k = Kabut.kelas(kata), kelas = k === 'kerja' || k === 'sifat' || k === 'pendapat' ? k : 'bagian', ik = Seni.ikonKata(kata, 22);
       var b = U.h('button', 'kristal', (ik ? '<span class="tanda">' + ik + '</span>' : '') + '<span class="kata" lang="en">' + kata + '</span>');
       b.type = 'button'; b.dataset.kelas = kelas; b.dataset.kata = kata; b.dataset.id = 'kristal-' + kata;
-      b.addEventListener('click', function () { if (s.sibuk) return; Aud.sfx('ting'); if (s.rel.length >= 3) { UI.toast(STR.ronde.relPenuh); return; } s.rel.push(kata); halamanKanan(s); });
+      b.addEventListener('click', function () {
+        /* ketuk ganda pada Siap atau Tulis lagi, atau pada kristal yang sama, tidak menulis kata tambahan */
+        var kini = performance.now();
+        if (s.sibuk || kini - s.tTulis < 400 || (s.rel[s.rel.length - 1] === kata && kini - s.tKata < 400)) return;
+        Aud.sfx('ting');
+        if (s.rel.length >= 3) { UI.toast(STR.ronde.relPenuh); return; }
+        s.tKata = kini; s.rel.push(kata); halamanKanan(s);
+      });
       w.appendChild(b);
     });
-    w.classList.toggle('rapat', w.children.length > 8);
+    w.classList.toggle('rapat', w.children.length > 8); UI.muatBaki(w);
     daftar(s); halamanKanan(s);
     ucap(T().ucapTulis, 'menunjuk');
     UI.idle.atur(function () { return langkahEl(s); });
   }
   function daftar(s) {
     var k = $('bd-kiri');
-    k.innerHTML = '<div class="kepala-buku">' + UI.esc(STR.ronde.kalimatku) + '</div>' + s.kalimat.map(function (kal, i) {
+    k.innerHTML = '<div class="kepala-buku">' + UI.esc(STR.ronde.kalimatku) + '</div><div class="isi-kalimat-bd" id="bd-kalimat">' + s.kalimat.map(function (kal, i) {
       return '<div class="kalimat-bd' + (kal.pola === 'pendapat' ? ' redup' : '') + '" lang="en" data-cek="kalimat L6">' + UI.esc(Kabut.teks(kal)) + '</div>';
-    }).join('');
+    }).join('') + '</div>';
+    /* teks panjang: huruf dirapatkan, lalu digulir ke kalimat terbaru */
+    var isi = $('bd-kalimat');
+    isi.classList.toggle('rapat', isi.scrollHeight > isi.clientHeight); isi.scrollTop = isi.scrollHeight;
     daftarCiri(s);
   }
   /* Ciri yang harus ditulis supaya semua tiruan bisa terhembus: setiap ciri yang dipakai badai (Kabut.tiruanBadai).
@@ -247,7 +260,7 @@
     s.kalimat.forEach(function (kal, n) {
       urut = urut.then(function () {
         if (!hidup(s)) return;
-        var baris = document.querySelectorAll('#bd-kiri .kalimat-bd')[n]; if (baris) baris.classList.add('dibaca');
+        var baris = document.querySelectorAll('#bd-kiri .kalimat-bd')[n]; if (baris) { baris.classList.add('dibaca'); $('bd-kalimat').scrollTop = baris.offsetTop - 60; }
         var p = UI.bisaSuara(Kabut.teks(kal), 'kalimat', 'en-US') && Save.data.settings.suara ? Voice.say(Kabut.teks(kal), { tokoh: 'kalimat', lang: 'en-US' }) : Tween.wait(500);
         var buang = aktif.filter(function (i) { return Kabut.cocok(kal, s.calon[i]) === false; });
         aktif = aktif.filter(function (i) { return buang.indexOf(i) < 0; });
@@ -281,7 +294,7 @@
     s.sibuk = true;
     var b = 1 + (s.salah <= 1 ? 1 : 0) + (s.coba === 1 ? 1 : 0);
     Save.catat('struktur', s.coba === 1); Save.catat('is-has', s.salah === 0);
-    Save.data.teksL6 = s.kalimat.map(function (k) { return Kabut.teks(k); });
+    Save.data.teksL6 = s.kalimat.map(function (k) { return Kabut.teks(k); }); Save.data.desainL6 = salinDesain(s.desain);
     Save.data.kristal += b * 2; Save.save();
     Aud.sfx('ketemu');
     var i = s.calon.indexOf(s.desain), g = $('bd-c' + i);
@@ -326,7 +339,7 @@
 
   Scenes.add('badai', {
     enter: function (root) {
-      var s = st = { cfg: window.L6, desain: Save.data.desainL6 && Save.data.desainL6.jenis ? Save.data.desainL6 : desainBaru('kucing'), kalimat: [], rel: [], salah: 0, coba: 0, t0: performance.now(), tahap: 'rancang' };
+      var s = st = { cfg: window.L6, desain: Save.data.desainL6 ? salinDesain(Save.data.desainL6) : desainBaru('kucing'), kalimat: [], rel: [], salah: 0, coba: 0, t0: performance.now(), tahap: 'rancang' };
       bangun(root, s);
       Aud.musik(s.cfg.musik);
       rancang(s);
@@ -334,6 +347,7 @@
       UI.idle.atur(function () { return langkahEl(s); });
     },
     exit: function () { st = null; UI.idle.atur(null); },
+    tata: function () { if (st) { posisiPiko(st.tahap === 'rancang'); UI.muatBaki($('bd-baki')); if ($('bd-kiri') && st.tahap === 'tulis') daftar(st); } },
     uji: {
       keadaan: function () { var s = st; return s ? { siap: !s.sibuk, tahap: s.tahap, kalimat: s.kalimat.length } : { siap: false }; },
       benar: function () { return st ? langkahId(st) : null; },

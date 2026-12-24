@@ -7,7 +7,7 @@
       t0 = performance.now(); nilai = 0;
       var tips = STR.muatTips, piko = Seni.gambar('piko-terbang');
       el = U.h('div', '',
-        '<div class="muat-judul">' + UI.esc(STR.judul.atas) + '<b>' + UI.esc(STR.judul.utama) + '</b></div>' +
+        '<div class="muat-judul">' + '<b>' + UI.esc(STR.judul.nama) + '</b>' + UI.esc(STR.judul.pita) + '</div>' +
         '<div class="muat-jalan"><div class="muat-isi"></div>' + (piko ? '<img class="muat-piko" src="' + piko.src + '" alt="">' : '') + '</div>' +
         '<div class="muat-teks"></div>' +
         '<div class="muat-tip"><b>' + UI.esc(STR.muatTahu) + '</b> ' + UI.esc(tips[Math.floor(Math.random() * tips.length)]) + '</div>');

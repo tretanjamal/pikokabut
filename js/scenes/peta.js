@@ -13,7 +13,7 @@
     enter: function (root) {
       var T = STR.peta;
       root.insertAdjacentHTML('beforeend', '<img class="lt-latar" src="' + Seni.src('latar-markas') + '" alt="">' +
-        '<div class="arahan" id="pt-arahan"><div class="teks" data-cek="arahan peta">' + UI.esc(T.arahan) + '</div></div>');
+        '<div class="arahan" id="pt-arahan"><div class="teks" data-cek="arahan peta">' + UI.esc(URUT.every(function (id) { return id === 'LAB' || Save.selesai(id); }) ? T.arahanPulih : T.arahan) + '</div></div>');
       var kembali = UI.tombolIkon('panahKiri', STR.tombol.judul, function () { Scenes.go('judul'); }, { id: 'ke-judul', ukuran: 44 });
       kembali.id = 'pt-judul'; root.appendChild(kembali);
       var grid = U.h('div', 'peta-grid'), berikut = null;

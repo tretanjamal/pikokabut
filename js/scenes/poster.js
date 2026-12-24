@@ -130,7 +130,7 @@
   function taruh(s, ki) {
     if (s.sibuk || s.selesai) return;
     var i = s.slot.indexOf(null);
-    if (i < 0) { UI.toast(STR.ronde.relPenuh); return; }
+    if (i < 0) { UI.toast(STR.poster.penuh); return; }
     UI.sembunyiTangan(true);
     if (s.rakit && s.p.kartu[ki].tipe === 'perkenalan' && !s.bendaRakit) { Aud.sfx('tap'); pilihBenda(s, ki); return; }
     Aud.sfx('lompat'); s.slot[i] = ki; s.sorot = null;
@@ -166,10 +166,12 @@
     var kartuP = s.slot.map(function (ki) { return s.p.kartu[ki]; });
     Aud.sfx('pilih');
     if (kartuP[0].tipe !== 'perkenalan') {
-      s.salah++; Save.catatMis('tanpa-perkenalan'); Save.catatSalah('struktur');
+      /* perkenalan ada tetapi menyebut barang lain: pesannya berbeda dari poster tanpa perkenalan */
+      var salahBenda = kartuP[0].kal.pola === 'this';
+      s.salah++; Save.catatMis(salahBenda ? 'perkenalan-keliru' : 'tanpa-perkenalan'); Save.catatSalah('struktur');
       var w = Seni.gambar('warga-dara-cemas'); if (w) $('rd-warga').src = w.src;
       Aud.sfx('hmm'); UI.goyang($('ps-poster'));
-      ucap(s, STR.poster.tanpaPerkenalan, 'berpikir');
+      ucap(s, salahBenda ? STR.poster.perkenalanSalah : STR.poster.tanpaPerkenalan, 'berpikir');
       if (s.salah >= 2) { s.sorot = s.p.kartu.findIndex(function (k) { return k.tipe === 'perkenalan'; }); kartu(s); }
       s.sibuk = false;
       return;

@@ -23,7 +23,7 @@
       keterampilan: {},     // tag -> { kesempatan, benarAwal, salah, ulang, ulangBenar }
       miskonsepsi: {},      // kode -> jumlah
       teksL6: [],           // teks deskripsi murid di L6 (untuk Galeri dan guru; tanpa data pribadi)
-      desainL6: null,       // benda rancangan murid di L6
+      desainL6: null,       // benda rancangan murid di L6, disimpan bersama teksL6 saat badai pecah
       kalimat: { ronde: 0, pakai: 0, min: 0 }, // ketepatan deskripsi L1-L3: kalimat terkirim vs minimum
       detik: 0
     };
@@ -58,8 +58,7 @@
     ['ronde', 'pakai', 'min'].forEach(function (k) { if (!angka(d.kalimat[k])) d.kalimat[k] = 0; });
     if (!Array.isArray(d.teksL6)) d.teksL6 = [];
     d.teksL6 = d.teksL6.filter(function (x) { return typeof x === 'string'; }).slice(0, 12).map(function (x) { return x.replace(/[<>]/g, '').slice(0, 60); });
-    if (!isObj(d.desainL6) || typeof d.desainL6.jenis !== 'string' || !/^(kucing|burung|kupu|layang|payung|bola)$/.test(d.desainL6.jenis)) d.desainL6 = null;
-    else Object.keys(d.desainL6).forEach(function (k) { if (typeof d.desainL6[k] !== 'string' || !/^[a-z]{1,10}$/.test(d.desainL6[k])) delete d.desainL6[k]; });
+    d.desainL6 = isObj(d.desainL6) && root.Kabut ? root.Kabut.desainSah(d.desainL6) : null;
     Object.keys(d.miskonsepsi).forEach(function (t) { if (!angka(d.miskonsepsi[t]) || !/^[a-z0-9-]{1,24}$/.test(t)) delete d.miskonsepsi[t]; });
     return d;
   }

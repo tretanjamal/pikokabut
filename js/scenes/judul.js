@@ -4,13 +4,11 @@
   var st = null;
   function judulSvg() {
     var g = Seni.W.garis, tj = 'font-family="DynaPuff, Trebuchet MS, sans-serif" font-weight="700" text-anchor="middle"', s = '';
-    s += '<g transform="translate(250 0)">';
-    s += '<text x="0" y="56" ' + tj + ' font-size="44" fill="#fff" stroke="' + g + '" stroke-width="12" stroke-linejoin="round" paint-order="stroke" data-maxw="400">' + UI.esc(STR.judul.atas) + '</text>';
-    s += '<text x="0" y="132" ' + tj + ' font-size="78" fill="#B48CFF" stroke="' + g + '" stroke-width="15" stroke-linejoin="round" paint-order="stroke" data-maxw="480">' + UI.esc(STR.judul.utama) + '</text>';
-    s += '<path d="M-200 148H200L186 170L200 192H-200L-186 170Z" fill="' + Seni.W.emas + '" stroke="' + g + '" stroke-width="5" stroke-linejoin="round"/>';
-    s += '<text x="0" y="180" ' + tj + ' font-size="28" fill="' + g + '" data-maxw="360">' + UI.esc(STR.judul.pita) + '</text>';
-    s += Seni.bintangKecil(-236, 92, 14) + Seni.bintangKecil(232, 60, 11);
-    return Seni.svg(500, 200, s + '</g>');
+    /* nama gim satu ukuran dan pita bahasa Inggris yang besar, sama dengan gambar sampul (tools/thumbnail.html) */
+    s += '<text x="462" y="86" ' + tj + ' font-size="86" fill="#B48CFF" stroke="' + g + '" stroke-width="18" stroke-linejoin="round" paint-order="stroke" data-maxw="910">' + UI.esc(STR.judul.nama) + '</text>';
+    s += '<path d="M14 116H562L542 152L562 188H14L34 152Z" fill="' + Seni.W.emas + '" stroke="' + g + '" stroke-width="6" stroke-linejoin="round"/>';
+    s += '<text x="288" y="169" ' + tj + ' font-size="50" fill="' + g + '" data-maxw="500">' + UI.esc(STR.judul.pita) + '</text>';
+    return Seni.svg(930, 200, s);
   }
   function tombol(id, label, cls, fn) {
     var b = Input.button('<span class="label-tombol">' + UI.esc(label) + '</span>', cls, fn, { id: id, aria: label });

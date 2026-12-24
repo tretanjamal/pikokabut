@@ -178,7 +178,7 @@
       };
       if (jenis === 'catatan') HAL = Laporan.hal();
       if (!HAL) {
-        var P = D.profil, ke = 0, wadah = U.h('div', 'geser-pengembang'), kartu = U.h('div', 'kartu-pengembang'), bawah = U.h('div', 'isi-panel');
+        var P = D.profil, ke = 0, wadah = U.h('div', 'geser-pengembang'), kartu = U.h('div', 'kartu-pengembang'), bawah = U.h('div', 'halaman-pengembang');
         var urutan = U.h('p', 'urutan-pengembang'), titikH = U.h('div', 'titik-halaman');
         kartu.setAttribute('data-cek', 'info pengembang');
         kartu.setAttribute('aria-live', 'polite');
@@ -192,7 +192,8 @@
           var p = P[ke], foto = Seni.gambar(p.foto);
           kartu.innerHTML = '<div class="foto-pengembang">' + (foto ? '<img src="' + foto + '" alt="' + esc(p.fotoAlt) + '">' : '') + '</div>' +
             '<div class="data-pengembang"><b class="nama-pengembang">' + esc(p.nama) + '</b>' + p.baris.map(barisData).join('') + '<span>' + esc(D.tahun) + '</span></div>' +
-            (p.daftar ? '<div class="prestasi"><b>' + esc(p.daftarJudul) + '</b>' + daftar(p.daftar) + '</div>' : '');
+            (p.daftar ? '<div class="prestasi"><b>' + esc(p.daftarJudul) + '</b>' + daftar(p.daftar) + '</div>' : '') +
+            (p.situs ? '<div class="situs-pengembang">' + p.situs.map(function (r) { return '<span>' + esc(r[0]) + ' <b>' + esc(r[1]) + '</b></span>'; }).join('') + '</div>' : '');
           urutan.textContent = U.fmt(D.urutan, { n: ke + 1, t: P.length });
           titikH.innerHTML = P.map(function (x, j) { return '<span class="' + (j === ke ? 'aktif' : '') + '"></span>'; }).join('');
         };
@@ -245,9 +246,16 @@
         var b = w.getBoundingClientRect(), s = Stage.scale || 1;
         Array.prototype.forEach.call(w.children, function (k) { var a = k.getBoundingClientRect(); if (a.right > b.right + 2 * s) hasil.push('kartu melewati ' + (w.id || 'wadah') + ': ' + k.textContent.trim().slice(0, 24)); });
       });
+      /* isi yang lebih tinggi dari kotaknya: arahan (teks berpusat, luapannya tidak terhitung scrollHeight), panel, dan label dua kolom */
+      Array.prototype.forEach.call(document.querySelectorAll('#stage .arahan .teks, #stage .isi-panel, #stage .baris-info b, #rd-kiri .isi-kalimat'), function (el) {
+        var w = el.closest('.arahan, .panel, #rd-kiri'); if (!w || !el.offsetParent) return;
+        var a = el.getBoundingClientRect(), c = w.getBoundingClientRect(), s = Stage.scale || 1;
+        if (a.top < c.top - s || a.bottom > c.bottom - (w.id ? 0 : 4 * s)) hasil.push('isi melewati kotak: ' + el.textContent.trim().slice(0, 40));
+        if (el.scrollWidth > el.clientWidth + 1) hasil.push('label melewati kolom: ' + el.textContent.trim().slice(0, 30));
+      });
       /* tombol, panel, dan teks bertanda yang terpotong tepi panggung (mis. panel terlalu tinggi) */
       var tepi = Stage.el.getBoundingClientRect(), sk = Stage.scale || 1;
-      Array.prototype.forEach.call(document.querySelectorAll('#stage .tombol, #stage [data-cek], #stage .panel, #stage .panel-hasil'), function (el) {
+      Array.prototype.forEach.call(document.querySelectorAll('#stage .tombol, #stage [data-cek], #stage .panel, #stage .panel-hasil, #stage .pita-kepala'), function (el) {
         if (!el.offsetParent) return;
         var r = el.getBoundingClientRect();
         if (r.width && (r.left < tepi.left - 2 * sk || r.top < tepi.top - 2 * sk || r.right > tepi.right + 2 * sk || r.bottom > tepi.bottom + 2 * sk))
@@ -329,6 +337,16 @@
         if (UI.sumberTangan === 'petunjuk') return;
         if (performance.now() - I.t > 8000 && UI.sumberTangan !== 'idle') { var el = I.fn(); if (el) UI.tunjuk(el, { sumber: 'idle' }); }
       }
+    },
+
+    /* baki yang isinya lebih lebar dari tempatnya: kristal dirapatkan */
+    muatBaki: function (w) {
+      if (!w) return;
+      w.classList.remove('padat');
+      var cs = getComputedStyle(w), isi = 0, n = w.children.length;
+      Array.prototype.forEach.call(w.children, function (k) { isi += k.offsetWidth; });
+      isi += (n - 1) * (parseFloat(cs.columnGap) || 0) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      w.classList.toggle('padat', isi > w.clientWidth);
     },
 
     /* partikel kecil saat benar: satu kanvas untuk semua */

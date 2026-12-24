@@ -5,23 +5,36 @@
   var W = 1280, H = 720;
   var Stage = { el: null, scale: 1, fits: [], onFit: function (fn) { Stage.fits.push(fn); } };
 
+  var mauPutar = false;   // murid meminta layar lebar dan perangkat tidak bisa mengunci lanskap
+
   /* Scaler */
   function fit() {
     var vw = root.innerWidth, vh = root.innerHeight, tegak = vh > vw;
-    /* HP yang dipegang tegak: panggung diputar 90 derajat, jadi gim langsung mendatar walau kunci rotasi tidak tersedia */
-    var putar = tegak && U.HP, s = putar ? Math.min(vh / W, vw / H) : Math.min(vw / W, vh / H);
-    Stage.scale = s; Stage.putar = putar;
+    if (!tegak) mauPutar = false;
+    /* Gambar selalu mendatar (catatan kurator 15 Desember 2026). Panggung hanya diputar 90 derajat bila murid memintanya lewat
+       tombol di ajakan, yaitu saat kunci lanskap tidak tersedia (iPhone, atau rotasi HP dikunci). */
+    var putar = tegak && mauPutar, s = putar ? Math.min(vh / W, vw / H) : Math.min(vw / W, vh / H);
+    /* layar tegak: ajakan memutar menempati ruang kosong di bawah panggung, jadi permainan tidak pernah tertutup */
+    var sisa = vh - H * s, ajakan = tegak && !putar ? Math.min(sisa, 200) : 0, el = document.getElementById('rotate');
+    Stage.scale = s; Stage.putar = putar; Stage.ajakan = ajakan > 0;
     Stage.x = putar ? vw - (vw - H * s) / 2 : (vw - W * s) / 2;
-    Stage.y = (vh - (putar ? W : H) * s) / 2;
+    Stage.y = putar ? (vh - W * s) / 2 : (sisa - ajakan) / 2;
     Stage.el.style.transform = 'translate(' + Stage.x + 'px,' + Stage.y + 'px)' + (putar ? ' rotate(90deg)' : '') + ' scale(' + s + ')';
     /* tata letak hp di bawah skala 0,7: tombol 64 px logis tetap minimal 44 px fisik (standar studio bagian 3).
        Ambang awal 0,62 membuat tombol 64 px hanya 40-44 px fisik di netbook 1024x600 yang berbilah peramban. */
     Stage.hp = s < 0.7;
     Stage.el.classList.toggle('hp', Stage.hp);
-    Stage.portrait = tegak && !putar;   // jendela tegak di komputer: ajakan memutar menutupi layar, permainan dan timer ikut berhenti
-    document.getElementById('rotate').style.display = Stage.portrait ? 'flex' : 'none';
+    el.style.display = Stage.ajakan ? 'flex' : 'none';
+    el.style.top = (Stage.y + H * s) + 'px'; el.style.height = ajakan + 'px';
     Stage.fits.forEach(function (fn) { fn(s); });
   }
+  /* tombol di ajakan: layar penuh + kunci lanskap; bila layar masih tegak sesudahnya, panggung yang diputar */
+  Stage.layarLebar = function () {
+    function paksa() { if (root.innerHeight > root.innerWidth && U.HP) { mauPutar = true; fit(); } }
+    if (FS.isFull() || !FS.supported()) { paksa(); return; }
+    FS.toggle(paksa);
+    setTimeout(paksa, 700);
+  };
   /* koordinat layar -> koordinat kanvas logis */
   Stage.toLocal = function (cx, cy) {
     if (Stage.putar) return { x: (cy - Stage.y) / Stage.scale, y: (Stage.x - cx) / Stage.scale };
@@ -37,7 +50,7 @@
       function tick(ts) {
         var dt = Math.min(ts - Loop.last, 50) / 1000;
         Loop.last = ts;
-        if (!Loop.paused && !Stage.portrait && dt > 0) {
+        if (!Loop.paused && dt > 0) {
           Tween.update(dt);
           for (var i = 0; i < Loop.fns.length; i++) Loop.fns[i](dt);
         }
@@ -104,6 +117,7 @@
     Scenes.cover = document.getElementById('cover');
     root.addEventListener('resize', fit);
     root.addEventListener('orientationchange', fit);
+    FS.onChange(function (penuh) { if (!penuh) { mauPutar = false; fit(); } });
     fit();
     Loop.start();
   }

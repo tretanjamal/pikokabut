@@ -7,7 +7,10 @@
   bootStage();
   UI.applySettings();
   document.title = STR.judul.lengkap;
-  document.getElementById('rotate-text').textContent = STR.putar;
+  document.getElementById('rotate-text').textContent = U.HP ? STR.putar.hp : STR.putar.komputer;
+  if (!U.HP) document.querySelector('#rotate svg').style.display = 'none';   // gambar HP hanya untuk HP
+  if (U.HP || FS.supported()) document.getElementById('rotate').appendChild(
+    Input.button('<span class="label-tombol">' + UI.esc(STR.putar.tombol) + '</span>', 'emas alir', Stage.layarLebar, { id: 'layar-lebar', aria: STR.putar.tombol }));
   Stage.onFit(function () { if (Scenes.cur && Scenes.cur.tata) Scenes.cur.tata(); });
   Muat.buka();
   /* panggung tidak boleh tergulir (fokus atau klik otomatis bisa menggulir wadah overflow:hidden) */
@@ -39,7 +42,7 @@
 
   /* lama bermain (untuk Catatan untuk Guru), tidak dihitung saat tab tersembunyi atau di layar judul */
   setInterval(function () {
-    if (Loop.paused || Stage.portrait || !Scenes.name || Scenes.name === 'judul') return;
+    if (Loop.paused || !Scenes.name || Scenes.name === 'judul') return;
     Save.data.detik++;
     if (Save.data.detik % 15 === 0) Save.save();
   }, 1000);

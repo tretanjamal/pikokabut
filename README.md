@@ -1,6 +1,6 @@
 # Piko dan Kabut Ungu: Describe It, Find It!
 
-![Piko dan Kabut Ungu](thumbnail-840x472.png)
+![Piko dan Kabut Ungu](thumbnail-840x472.jpg)
 
 Gim edukasi Bahasa Inggris tentang menulis teks deskripsi pendek. Kabut Ungu menyelimuti Pulau Pelangi dan semua benda berubah menjadi bayangan yang mirip. Murid menulis kalimat deskripsi dengan Kristal Kata, lalu bayangan yang tidak cocok terhembus pergi sampai Piko menemukan benda yang tepat.
 

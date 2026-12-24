@@ -1,7 +1,7 @@
 /* Semua teks UI Piko dan Kabut Ungu (standar studio bagian 2: mudah ditinjau guru).
    Bahasa Indonesia untuk arahan; bahasa Inggris hanya untuk kalimat deskripsi. Tanpa fase dan kelas. */
 window.STR = {
-  putar: 'Putar perangkatmu supaya mendatar, ya.',
+  putar: { hp: 'Putar HP-mu supaya gambarnya lebih besar, ya.', komputer: 'Lebarkan jendela supaya gambarnya lebih besar, ya.', tombol: 'Layar Lebar' },
   muat: 'Memuat',
   muatTahu: 'Tahukah kamu?',
   muatTips: [
@@ -10,7 +10,7 @@ window.STR = {
     'Burung kenari bernyanyi untuk berbicara dengan temannya.',
     'Deskripsi yang baik membuat pembaca bisa menebak bendanya tanpa melihat.'
   ],
-  judul: { atas: 'Piko dan', utama: 'Kabut Ungu', pita: 'Describe It, Find It!', lengkap: 'Piko dan Kabut Ungu: Describe It, Find It!' },
+  judul: { nama: 'Piko dan Kabut Ungu', pita: 'Describe It, Find It!', lengkap: 'Piko dan Kabut Ungu: Describe It, Find It!' },
   tombol: {
     mulai: 'MULAI', lanjut: 'Lanjut', lewati: 'Lewati', ulangi: 'Ulangi', peta: 'Peta', info: 'Informasi', referensi: 'Referensi',
     pengembang: 'Pengembang', tutup: 'Tutup', main: 'Main', judul: 'Judul', kirim: 'Kirim', tempel: 'Tempel', siap: 'Siap', galeri: 'Galeri', tulisLagi: 'Tambah kalimat', bacakan: 'Bacakan!', baru: 'Soal baru',
@@ -25,7 +25,7 @@ window.STR = {
   pengaturan: {
     judul: 'Pengaturan', nyala: 'Nyala', mati: 'Mati',
     musik: 'Musik', efek: 'Efek suara', suara: 'Suara kalimat Inggris', suaraCatatan: 'Kalimat tetap tampil sebagai tulisan.',
-    bacakan: 'Bacakan arahan', santai: 'Mode Santai', santaiCatatan: 'Tanpa timer, soal tidak terlalu sulit.',
+    bacakan: 'Bacakan arahan', santai: 'Mode Santai', santaiCatatan: 'Soal tidak menjadi terlalu sulit.',
     arti: 'Tampilkan arti', artiCatatan: 'Tekan lama Kristal Kata untuk arti.',
     kurangi: 'Kurangi animasi', kurangiCatatan: 'Mengikuti pengaturan perangkat.',
     muridBaru: 'Murid baru', muridBaruCatatan: 'Hapus progres di perangkat ini.', hapus: 'Hapus progres', yakin: 'Yakin? Ketuk lagi'
@@ -47,26 +47,28 @@ window.STR = {
     kenangan: 'Kristal Kenangan', kalimatku: 'Kalimatku', masihCocok: '{n} masih cocok', ketemuMeter: '1, ketemu!', hilangMeter: 'Yang dicari hilang!',
     halamanKanan: 'Ketuk satu Kristal Kata.', kosong: 'Belum ada kalimat.',
     arahanHook: 'Ketuk kristal merah untuk Piko.',
-    arahan: { warna: 'Apa warnanya? Ketuk satu Kristal Kata.', ukuran: 'Lihat baik-baik. Apa yang hanya dimiliki benda itu?' },
+    arahan: { warna: 'Apa warnanya? Ketuk satu Kristal Kata.', ukuran: 'Apa yang hanya dimiliki benda itu?' },
     arahanTarik: 'Ketuk tanda silang untuk menarik kalimat itu.',
     ucapAwal: { warna: 'Aku tidak bisa melihat warnanya!', ukuran: 'Mereka mirip sekali!' },
     ketemu: ['Ketemu! Terima kasih!', 'Hore, ketemu!', 'Itu dia!'],
     tersisa: 'Fuh! Masih ada {n} yang cocok.',
     umpan: {
       pendapat: 'Semua terlihat lucu bagiku! Ciri apa yang bisa kulihat?',
-      umum: 'Semuanya {kata}. Cari yang berbeda.',
+      /* ciri umum per pola kalimat: is, has, can, likes, lives in */
+      umum: { is: 'Semuanya {kata}. Cari yang berbeda.', has: 'Semuanya punya {kata}. Cari yang berbeda.', can: 'Semuanya bisa {kata}. Cari yang berbeda.',
+        likes: 'Semuanya suka {kata}. Cari yang berbeda.', lives: 'Semuanya tinggal di {kata}. Cari yang berbeda.' },
       keliru: 'Oh! Yang kita cari ikut hilang. Lihat lagi Kristal Kenangan.',
       sebagian: 'Bagus! Tapi masih ada {n}. Apa bedanya?'
     },
-    petunjuk2: 'Lihat Kristal Kenangan. Bandingkan dengan bayangan yang tersisa.',
+    petunjuk2: 'Lihat Kristal Kenangan. Apa bedanya?',
     petunjuk3: 'Coba kristal ini.',
-    bintang3: 'Satu kalimat sudah cukup. Hebat!',
+    bintang3: 'Satu kalimat sudah cukup. Hebat!', bintang3Banyak: 'Cukup {n} kalimat. Hebat!',
     lebih: 'Ketemu dengan {n} kalimat.',
     warga: { L1: 'Tuki' },
     arahanRel: {
       L2: 'Rakit kalimat: is untuk sifat, has untuk bagian.',
       L3: 'Ketuk Kristal Kenangan. Apa kebiasaan Momo?',
-      LAB: 'Kalimat mana yang meniup bayangan paling banyak?'
+      LAB: 'Kalimat mana yang meniup paling banyak?'
     },
     ucapAwalRel: { L2: 'Bantu aku menemukan adik Lala!', L3: 'Momo sedang main petak umpet!', LAB: 'Ayo bereksperimen di Lab!' },
     nama: {
@@ -76,7 +78,7 @@ window.STR = {
     },
     relPenuh: 'Kalimatnya sudah panjang. Kirim, atau hapus satu kata.',
     petunjuk3Rel: 'Coba rakit: {k}',
-    labInfo: 'Kamu memakai {n} kalimat. Paling sedikit: {m}.',
+    labInfo: '{n} kalimat dipakai. Paling sedikit: {m}.',
     benda: { layang: 'layang-layang', bola: 'bola', payung: 'payung', kupu: 'kupu-kupu', kucing: 'kucing', burung: 'burung' },
     kenanganNama: '{benda} {warga}',
     satwaArti: { bisa: 'bisa', makan: 'suka makan', tinggal: 'tinggal di' }
@@ -125,6 +127,8 @@ window.STR = {
     kosong: 'Ketuk kalimat di kiri untuk menaruhnya di sini.', kenangan: 'Barang {p}',
     ucapAwal: '{p} kehilangan barangnya. Ayo buat poster!',
     tanpaPerkenalan: 'Warga bingung: "Ini poster tentang apa?" Taruh perkenalan (This is my ...) di baris pertama.',
+    perkenalanSalah: 'Perkenalannya menyebut barang lain. Lihat gambar di Kristal Kenangan.',
+    penuh: 'Poster sudah penuh. Ketuk satu kalimat di poster untuk melepasnya.',
     keliru: 'Oh! Barang yang dicari ikut pulang. Ada kalimat yang tidak cocok dengan gambarnya.',
     lebih: 'Masih ada {n} warga yang membawa barang serupa. Ganti kalimat yang tidak membantu.',
     pendapat: 'Kalimat pendapat tidak membantu warga mencari.', ketemu: 'Ketemu! Terima kasih, Penulis Ekspedisi!',
@@ -176,7 +180,7 @@ window.STR = {
     { mulai: 4.2, teks: 'Ayo ke Galeri. Tulisanmu dipajang di sana!' }
   ],
   peta: {
-    judul: 'Peta Pulau', arahan: 'Pilih wilayah yang masih berkabut.', terkunci: 'Masih berkabut. Pulihkan wilayah sebelumnya dulu.', segera: 'Berkabut',
+    judul: 'Peta Pulau', arahan: 'Pilih wilayah yang masih berkabut.', arahanPulih: 'Semua wilayah pulih! Main lagi yang kamu suka.', terkunci: 'Masih berkabut. Pulihkan wilayah sebelumnya dulu.', segera: 'Berkabut',
     selesai: 'Pulih', main: 'Main', lab: 'Bebas mencoba'
   },
 
@@ -219,7 +223,7 @@ window.STR = {
         kosong: ['Mengirim kalimat kosong', 'Tunjukkan cara mengetuk Kristal Kata satu per satu.'],
         'warna-keliru': ['Menyebut warna yang tidak sesuai gambar', 'Ajak melihat gambar sasaran dulu; ulangi kosakata warna.'],
         'ukuran-keliru': ['Tertukar big dan small', 'Bandingkan dua benda nyata di kelas: big dan small.'],
-        'ciri-keliru': ['Ciri tidak sesuai benda rancangannya', 'Minta murid memeriksa gambar bendanya sebelum menulis.'],
+        'ciri-keliru': ['Ciri tidak sesuai gambar bendanya', 'Minta murid memeriksa gambar bendanya sebelum menulis.'],
         pendapat: ['Menulis pendapat (It is cute.) sebagai ciri', 'Bedakan pendapat dan ciri yang terlihat. Pendapat tidak membantu teman menebak.'],
         'ciri-umum': ['Menyebut ciri yang dimiliki semua (It has two eyes.)', 'Tanyakan: "Apa yang hanya dimiliki benda ini?"'],
         'tanpa-perkenalan': ['Teks tanpa perkenalan di awal', 'Tekankan Resep Teks: kalimat pertama This is my ...'],
@@ -290,7 +294,7 @@ window.STR = {
         ['Musik dan video', 'Musik dan video dibuat kreator dengan alat KA.'],
         ['Suara', 'Kalimat dibacakan suara perangkat (TTS).'],
         ['Kode dan teks', 'Disusun dengan bantuan Claude (Anthropic).'],
-        ['Pemeriksaan', 'Diuji otomatis dan ditinjau pengembang.'],
+        ['Pengujian', 'Diuji otomatis dan ditinjau pengembang.'],
         ['Saat bermain', 'Tanpa KA dan internet. Tidak ada data murid yang dikirim.']
       ],
       kaRujukanJudul: 'Rujukan',
@@ -306,7 +310,8 @@ window.STR = {
           baris: ['UPTD SMPN 2 Robatal', 'jamaluddin551@guru.smp.belajar.id', { ikon: 'instagram', alt: 'Instagram', teks: 'tretanjamal' }],
           daftarJudul: 'Prestasi dan Pengalaman',
           daftar: ['Narasumber Digitalisasi Pembelajaran Kemendikdasmen', 'Guru Pejuang Digital', 'Juara 1 Lomba Inovasi Guru SMP Kabupaten Sampang 2026',
-            'Juara 1 Guru Inspiratif SMP Kabupaten Sampang 2026', 'Komunitas Belajar Terbaik BLPT Kemendikdasmen 2024']
+            'Juara 1 Guru Inspiratif SMP Kabupaten Sampang 2026', 'Komunitas Belajar Terbaik BLPT Kemendikdasmen 2024'],
+          situs: [['Pengembang', 'taneyan.com'], ['CV', 'yukmain.id/tretanjamal']]   // teks biasa, bukan tautan (standar studio: tanpa tautan keluar)
         },
         { nama: 'Abdul Karim, S.Pd.SD', foto: 'pengembang-2', fotoAlt: 'Foto Abdul Karim', baris: ['Guru UPTD SDN Jelgung 1'] }
       ]
